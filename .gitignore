@@ -1,0 +1,16 @@
+
+# Maven
+target/
+
+# Java
+*.class
+
+# VS Code
+.vscode/
+.classpath
+.project
+.settings/
+
+# Operating system
+.DS_Store
+Thumbs.db
