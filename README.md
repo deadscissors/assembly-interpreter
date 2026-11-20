@@ -80,7 +80,7 @@ It contains the following variables:
 | `zeroFlag` | `boolean` | Indicates whether the result of an operation or comparison is zero. It is used by conditional jump instructions such as JZ and JNZ. |
 | `negativeFlag` | `boolean` | Indicates whether the result of an operation or comparison is negative. It is used by the JN instruction. |
 | `running` | `boolean` | Indicates whether the interpreter should continue executing the program. It becomes false when execution is stopped, for example by HALT. |
-| `instructions` | `String[][]` | Stores the parsed assembly instructions. Each instruction is represented as an array of strings containing the opcode and its operands. |
+| `instructions` | `List<List<String>>` | Stores the parsed assembly instructions. Each instruction is represented as an array of strings containing the opcode and its operands. |
 | `labels` | `Map<String, Integer>` | Maps label names to their corresponding instruction indices. The interpreter uses this mapping to determine where jump instructions should continue execution. |
 
 All these variables are maintained in one class to provide a central representation of the simulated computer's state. The `Interpreter` reads and updates this state while executing the program.

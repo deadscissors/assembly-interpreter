@@ -1,17 +1,29 @@
 package com.assembly.core;
 
+import java.io.File;
+
 public class Interpreter {
+
+    File file;
+
+    public Interpreter(File file) {
+        this.file=file;
+    }
+    
     public void run() {
         ProgramState state = new ProgramState(); 
+
+        //call parser
+
         while (state.isRunning()) {
             
-            // 1. Fetch instruction using PC
+            // fetch instruction using PC
 
-            // 2. Update PC
+            // update PC
             
-            // 3. Decode instruction
+            // decode instruction
 
-            // 4. Execute instruction
+            // execute instruction
 
         }
     }

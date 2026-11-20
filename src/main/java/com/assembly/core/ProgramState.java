@@ -1,4 +1,7 @@
 package com.assembly.core;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import com.assembly.exceptions.InvalidRegisterNameException;
@@ -19,9 +22,9 @@ public class ProgramState {
     private int[] memory = new int[memorySize];
     private boolean zeroFlag = false, negativeFlag = false;
     private int programCounter = 0;
-    private String[][] instructions;
-    private Map<String, Integer> labels;
-
+    private List<List<String>> instructions = new ArrayList<>();;
+    private Map<String, Integer> labels = new HashMap<>();
+    
     private boolean running = true;
 
     public int incrementPC(){
