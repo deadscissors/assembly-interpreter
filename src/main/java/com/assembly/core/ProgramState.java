@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.assembly.exceptions.InvalidMemoryAddressException;
 import com.assembly.exceptions.InvalidRegisterNameException;
 
 import lombok.Getter;
@@ -36,6 +37,13 @@ public class ProgramState {
             throw new InvalidRegisterNameException("R"+index);
 
         registers[index] = value;
+    }
+
+    public void setMemory(int index, int value) throws InvalidMemoryAddressException{
+        if ((index>=memorySize) || ((index<0)))
+            throw new InvalidMemoryAddressException(index);
+
+        memory[index] = value;
     }
 
 }
