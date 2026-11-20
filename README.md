@@ -12,41 +12,37 @@
 assembly-interpreter/
 │
 ├── src/
-│   └── main/
+│   ├── main/
+│   │   └── java/
+│   │       ├── com.assembly/
+│   │       │   └── Main.java
+│   │       │
+│   │       ├── com.assembly.core/
+│   │       │   ├── Interpreter.java
+│   │       │   ├── Parser.java
+│   │       │   └── ProgramState.java
+│   │       │
+│   │       ├── com.assembly.exceptions/
+│   │       │   ├── DivisionByZeroException.java
+│   │       │   ├── FileNotFoundException.java
+│   │       │   ├── InvalidMemoryAddressException.java
+│   │       │   ├── InvalidRegisterNameException.java
+│   │       │   ├── MissingHaltException.java
+│   │       │   └── UnknownOpcodeException.java
+│   │       │
+│   │       └── com.assembly.instructions/
+│   │           ├── ArithmeticInstructions.java
+│   │           ├── BitwiseInstructions.java
+│   │           ├── ComparisonInstructions.java
+│   │           ├── JumpInstructions.java
+│   │           ├── MemoryInstructions.java
+│   │           └── OutputInstructions.java
+│   │
+│   └── test/
 │       └── java/
-│           ├── com.assembly/
-│           │   └── Main.java
-│           │
-│           ├── com.assembly.core/
-│           │   ├── Interpreter.java
-│           │   └── ProgramState.java
-│           │
-│           ├── com.assembly.exceptions/
-│           │   ├── DivisionByZeroException.java
-│           │   ├── FileNotFoundException.java
-│           │   ├── InvalidMemoryAddressException.java
-│           │   ├── InvalidRegisterNameException.java
-│           │   ├── MissingHaltException.java
-│           │   └── UnknownOpcodeException.java
-│           │
-│           ├── com.assembly.instructions/
-│           │   ├── ArithmeticInstructions.java
-│           │   ├── BitwiseInstructions.java
-│           │   ├── ComparisonInstructions.java
-│           │   ├── JumpInstructions.java
-│           │   ├── MemoryInstructions.java
-│           │   └── OutputInstructions.java
-│           │
-│           └── com.assembly.parser/
-│               ├── FileLoader.java
-│               ├── InstructionParser.java
-│               └── LabelResolver.java
 │
-├── src/test/java/
-│
+├── .github/
 ├── resources/
-│   └── Project_Description.pdf
-│
 ├── .gitignore
 ├── README.md
 └── pom.xml
@@ -64,22 +60,30 @@ Responsible for starting the interpreter and coordinating the initial execution 
 
 ### Core
 
-Contains the central execution logic and the simulated computer state.
+Contains the central execution logic, parsing functionality, and the simulated computer state.
 
 | Class | Responsibility |
 |---|---|
 | Interpreter | Controls the execution of the assembly program and the fetch-decode-execute cycle. |
-| ProgramState | Stores the current state of the simulated computer. |
+| Parser | Reads and processes the assembly source file, parses instructions, identifies labels, and resolves their corresponding instruction positions. |
+| ProgramState | Stores the current state of the simulated computer, including the parsed instructions and label mappings. |
 
-`ProgramState` contains:
-- Registers (`int[8]`)
-- Memory (`int[256]`)
-- Program Counter
-- Zero flag
-- Negative flag
-- Running state
+`ProgramState` stores the current state of the simulated computer and the loaded assembly program.
 
-These values are maintained together in one class rather than being separated into individual component classes.
+It contains the following variables:
+
+| Variable | Type | Description |
+|---|---|---|
+| `registers` | `int[8]` | Represents the eight general-purpose registers (R0–R7). Each register stores an integer value that instructions can read from or write to. |
+| `memory` | `int[256]` | Represents the computer's RAM, consisting of 256 memory locations with addresses ranging from 0 to 255. Each location stores an integer value. |
+| `programCounter` | `int` | Stores the index of the next instruction to be executed. It is updated as the interpreter moves through the program or performs a jump. |
+| `zeroFlag` | `boolean` | Indicates whether the result of an operation or comparison is zero. It is used by conditional jump instructions such as JZ and JNZ. |
+| `negativeFlag` | `boolean` | Indicates whether the result of an operation or comparison is negative. It is used by the JN instruction. |
+| `running` | `boolean` | Indicates whether the interpreter should continue executing the program. It becomes false when execution is stopped, for example by HALT. |
+| `instructions` | `String[][]` | Stores the parsed assembly instructions. Each instruction is represented as an array of strings containing the opcode and its operands. |
+| `labels` | `Map<String, Integer>` | Maps label names to their corresponding instruction indices. The interpreter uses this mapping to determine where jump instructions should continue execution. |
+
+All these variables are maintained in one class to provide a central representation of the simulated computer's state. The `Interpreter` reads and updates this state while executing the program.
 
 ### Exceptions
 
@@ -106,16 +110,6 @@ Contains the classes responsible for implementing the supported assembly instruc
 | JumpInstructions | JMP, JZ, JN, JNZ |
 | MemoryInstructions | LOAD, STORE |
 | OutputInstructions | PRINT, HALT |
-
-### Parser
-
-Responsible for loading and processing the assembly source file.
-
-| Class | Responsibility |
-|---|---|
-| FileLoader | Reads the assembly file. |
-| InstructionParser | Parses the source text into structured instructions. |
-| LabelResolver | Resolves labels and their corresponding instruction positions for jump operations. |
 
 ## 4. Setup Instructions
 
@@ -272,7 +266,7 @@ If merge conflicts occur, resolve them before continuing.
 - Test your changes before committing.
 - Pull the latest changes before starting new work.
 
-## 8. Project Reference
+## 7. Project Reference
 
 The original project requirements and instruction set are available in:
 
@@ -280,7 +274,7 @@ The original project requirements and instruction set are available in:
 
 Refer to this document for the complete instruction syntax, expected behavior, and error-handling requirements.
 
-## 9. Project Deadline
+## 8. Project Deadline
 
 **15 December 2026 – 23:59**
 

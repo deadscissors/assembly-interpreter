@@ -1,4 +1,6 @@
 package com.assembly.core;
+import java.util.Map;
+
 import com.assembly.exceptions.InvalidRegisterNameException;
 
 import lombok.Getter;
@@ -17,6 +19,8 @@ public class ProgramState {
     private int[] memory = new int[memorySize];
     private boolean zeroFlag = false, negativeFlag = false;
     private int programCounter = 0;
+    private String[][] instructions;
+    private Map<String, Integer> labels;
 
     private boolean running = true;
 
