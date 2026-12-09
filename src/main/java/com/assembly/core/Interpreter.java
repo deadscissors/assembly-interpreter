@@ -7,6 +7,12 @@ import java.util.Map;
 
 import com.assembly.exceptions.MissingHaltException;
 import com.assembly.exceptions.UnknownOpcodeException;
+import com.assembly.instructions.ArithmeticInstructions;
+import com.assembly.instructions.BitwiseInstructions;
+import com.assembly.instructions.ComparisonInstructions;
+import com.assembly.instructions.JumpInstructions;
+import com.assembly.instructions.MemoryInstructions;
+import com.assembly.instructions.OutputInstructions;
 
 public class Interpreter {
 
@@ -45,6 +51,7 @@ public class Interpreter {
 
     public void run() {
         ProgramState state = new ProgramState(); 
+        initializeParamCount();
         
 
         //call parser (awaiting parser implementation)
@@ -58,6 +65,9 @@ public class Interpreter {
 
             if (PC>=instructions.size()) {
                 System.err.println(new MissingHaltException());
+                state.setRunning(false);
+                break;
+
             }
 
             List<String> instruction = instructions.get(PC);
@@ -72,7 +82,7 @@ public class Interpreter {
             }
             try {
                 switch (name) {
-                    /*Awaiting instruction implementation
+                    
 
                     // ArithmeticInstructions
                     case "MOV" -> ArithmeticInstructions.MOV(
@@ -126,7 +136,6 @@ public class Interpreter {
                     case "HALT"  -> OutputInstructions.HALT(
                         state);
                     
-                    */
 
                     default -> throw new UnknownOpcodeException(name);
                 }
