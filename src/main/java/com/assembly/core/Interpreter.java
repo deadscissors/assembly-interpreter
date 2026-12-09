@@ -54,8 +54,10 @@ public class Interpreter {
         initializeParamCount();
         
 
-        //call parser (awaiting parser implementation)
-
+        Parser.checkPath(file);
+        Parser.parse(file, state);
+        
+        
         //Run program
         while (state.isRunning()) {
             
