@@ -1,6 +1,24 @@
 package com.assembly.instructions;
 
+import static com.assembly.instructions.InstructionUtils.readRegister;
+
+import com.assembly.core.ProgramState;
+
+/**
+ * PRINT, HALT
+ */
 public class OutputInstructions {
-    //each instruction should recieve String parameters in the form Rn or Mn (or a label name for jump instructions), as well as the program state as a parameter.
-    //perform the operations, update the program state, or throw a suitable error if necessary.
+
+    /** PRINT Rx  ->  prints the value of Rx to the console */
+    public static String PRINT(ProgramState state, String rx) {
+        int value = readRegister(state, rx);
+        System.out.println(value);
+        return "Output: " + value;
+    }
+
+    /** HALT  ->  stops the program */
+    public static String HALT(ProgramState state) {
+        state.setRunning(false);
+        return "Program halted";
+    }
 }
