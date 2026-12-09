@@ -1,6 +1,32 @@
 package com.assembly.instructions;
 
+import static com.assembly.instructions.InstructionUtils.flagsText;
+import static com.assembly.instructions.InstructionUtils.readRegister;
+import static com.assembly.instructions.InstructionUtils.value;
+
+import com.assembly.core.ProgramState;
+
+/**
+ * CMP
+ */
 public class ComparisonInstructions {
-    //each instruction should recieve String parameters in the form Rn or Mn (or a label name for jump instructions), as well as the program state as a parameter.
-    //perform the operations, update the program state, or throw a suitable error if necessary.
+
+    /**
+     * CMP Rx, Ry
+     * Clears both flags, then:
+     *   Z = 1 if Rx == Ry
+     *   N = 1 if Rx <  Ry
+     */
+    public static String CMP(ProgramState state, String rx, String ry) {
+        int first = readRegister(state, rx);
+        int second = value(state, ry);
+
+        state.setZeroFlag(false);
+        state.setNegativeFlag(false);
+
+        state.setZeroFlag(first == second);
+        state.setNegativeFlag(first < second);
+
+        return flagsText(state);
+    }
 }
