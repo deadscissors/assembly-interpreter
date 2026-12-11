@@ -1,6 +1,8 @@
 package com.assembly.core;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,10 +22,11 @@ public class Interpreter {
 
     Map<String, Integer> paramCount = new HashMap<>();
     
-
     public Interpreter(File file) {
         this.file=file;
     }
+
+    public Interpreter() {}
 
     private void initializeParamCount() {
         paramCount.put("MOV", 2);
@@ -49,14 +52,66 @@ public class Interpreter {
     }
     
 
+private void parseExample(ProgramState state) {
+    List<List<String>> instructions = new ArrayList<>();
+
+    // Initialize registers
+    instructions.add(Arrays.asList("MOV", "R0", "0"));
+    instructions.add(Arrays.asList("MOV", "R1", "1"));
+    instructions.add(Arrays.asList("MOV", "R2", "5"));
+
+    // Calculate sum from 1 to 5
+    instructions.add(Arrays.asList("ADD", "R0", "R0", "R1"));
+    instructions.add(Arrays.asList("ADD", "R1", "R1", "1"));
+    instructions.add(Arrays.asList("CMP", "R1", "R2"));
+    instructions.add(Arrays.asList("JNZ", "loop"));
+
+    // Add the final value
+    instructions.add(Arrays.asList("ADD", "R0", "R0", "R2"));
+    instructions.add(Arrays.asList("PRINT", "R0"));
+
+    // Store result in memory and reload it
+    instructions.add(Arrays.asList("STORE", "R0", "10"));
+    instructions.add(Arrays.asList("MOV", "R3", "0"));
+    instructions.add(Arrays.asList("LOAD", "R3", "10"));
+    instructions.add(Arrays.asList("PRINT", "R3"));
+
+    // Test bitwise operations
+    instructions.add(Arrays.asList("MOV", "R4", "12"));
+    instructions.add(Arrays.asList("MOV", "R5", "10"));
+
+    instructions.add(Arrays.asList("AND", "R6", "R4", "R5"));
+    instructions.add(Arrays.asList("PRINT", "R6"));
+
+    instructions.add(Arrays.asList("OR", "R6", "R4", "R5"));
+    instructions.add(Arrays.asList("PRINT", "R6"));
+
+    instructions.add(Arrays.asList("XOR", "R6", "R4", "R5"));
+    instructions.add(Arrays.asList("PRINT", "R6"));
+
+    instructions.add(Arrays.asList("SHL", "R6", "R4", "2"));
+    instructions.add(Arrays.asList("PRINT", "R6"));
+
+    instructions.add(Arrays.asList("SHR", "R6", "R4", "1"));
+    instructions.add(Arrays.asList("PRINT", "R6"));
+
+    instructions.add(Arrays.asList("HALT"));
+
+    state.setInstructions(instructions);
+    state.getLabels().put("loop",3);
+
+}
+
     public void run() {
         ProgramState state = new ProgramState(); 
         initializeParamCount();
         
-
+        /*
         Parser.checkPath(file);
         Parser.parse(file, state);
-        
+        */
+
+        parseExample(state);
         
         //Run program
         while (state.isRunning()) {

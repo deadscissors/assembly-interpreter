@@ -23,7 +23,7 @@ public class ProgramState {
     private int[] memory = new int[memorySize];
     private boolean zeroFlag = false, negativeFlag = false;
     private int programCounter = 0;
-    private List<List<String>> instructions = new ArrayList<>();;
+    private List<List<String>> instructions = new ArrayList<>();
     private Map<String, Integer> labels = new HashMap<>();
     
     private boolean running = true;

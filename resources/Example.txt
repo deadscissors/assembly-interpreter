@@ -1,0 +1,43 @@
+; Initialize registers
+MOV R0, 0
+MOV R1, 1
+MOV R2, 5
+
+; Calculate sum from 1 to 5
+loop:
+ADD R0, R0, R1
+ADD R1, R1, 1
+CMP R1, R2
+JNZ loop
+
+; Add the final value
+ADD R0, R0, R2
+
+PRINT R0      ; should print 15
+
+; Store result in memory and reload it
+STORE R0, 10
+MOV R3, 0
+LOAD R3, 10
+PRINT R3      ; should print 15
+
+; Test bitwise operations
+MOV R4, 12
+MOV R5, 10
+
+AND R6, R4, R5
+PRINT R6      ; Should print 8
+
+OR R6, R4, R5
+PRINT R6      ; Should print 14
+
+XOR R6, R4, R5
+PRINT R6      ; Should print 6
+
+SHL R6, R4, 2
+PRINT R6      ; Should print 48
+
+SHR R6, R4, 1
+PRINT R6      ; Should print 6
+
+HALT
