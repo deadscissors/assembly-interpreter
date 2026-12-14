@@ -106,12 +106,12 @@ private void parseExample(ProgramState state) {
         ProgramState state = new ProgramState(); 
         initializeParamCount();
         
-        /*
+        
         Parser.checkPath(file);
         Parser.parse(file, state);
-        */
+        
 
-        parseExample(state);
+        //parseExample(state);
         
         //Run program
         while (state.isRunning()) {
