@@ -1,6 +1,8 @@
 package com.assembly.core;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -50,67 +52,67 @@ public class Interpreter {
     }
     
 
-// private void parseExample(ProgramState state) {
-//     List<List<String>> instructions = new ArrayList<>();
+private void parseExample(ProgramState state) {
+    List<List<String>> instructions = new ArrayList<>();
 
-//     // Initialize registers
-//     instructions.add(Arrays.asList("MOV", "R0", "0"));
-//     instructions.add(Arrays.asList("MOV", "R1", "1"));
-//     instructions.add(Arrays.asList("MOV", "R2", "5"));
+    // Initialize registers
+    instructions.add(Arrays.asList("MOV", "R0", "0"));
+    instructions.add(Arrays.asList("MOV", "R1", "1"));
+    instructions.add(Arrays.asList("MOV", "R2", "5"));
 
-//     // Calculate sum from 1 to 5
-//     instructions.add(Arrays.asList("ADD", "R0", "R0", "R1"));
-//     instructions.add(Arrays.asList("ADD", "R1", "R1", "1"));
-//     instructions.add(Arrays.asList("CMP", "R1", "R2"));
-//     instructions.add(Arrays.asList("JNZ", "loop"));
+    // Calculate sum from 1 to 5
+    instructions.add(Arrays.asList("ADD", "R0", "R0", "R1"));
+    instructions.add(Arrays.asList("ADD", "R1", "R1", "1"));
+    instructions.add(Arrays.asList("CMP", "R1", "R2"));
+    instructions.add(Arrays.asList("JNZ", "loop"));
 
-//     // Add the final value
-//     instructions.add(Arrays.asList("ADD", "R0", "R0", "R2"));
-//     instructions.add(Arrays.asList("PRINT", "R0"));
+    // Add the final value
+    instructions.add(Arrays.asList("ADD", "R0", "R0", "R2"));
+    instructions.add(Arrays.asList("PRINT", "R0"));
 
-//     // Store result in memory and reload it
-//     instructions.add(Arrays.asList("STORE", "R0", "10"));
-//     instructions.add(Arrays.asList("MOV", "R3", "0"));
-//     instructions.add(Arrays.asList("LOAD", "R3", "10"));
-//     instructions.add(Arrays.asList("PRINT", "R3"));
+    // Store result in memory and reload it
+    instructions.add(Arrays.asList("STORE", "R0", "10"));
+    instructions.add(Arrays.asList("MOV", "R3", "0"));
+    instructions.add(Arrays.asList("LOAD", "R3", "10"));
+    instructions.add(Arrays.asList("PRINT", "R3"));
 
-//     // Test bitwise operations
-//     instructions.add(Arrays.asList("MOV", "R4", "12"));
-//     instructions.add(Arrays.asList("MOV", "R5", "10"));
+    // Test bitwise operations
+    instructions.add(Arrays.asList("MOV", "R4", "12"));
+    instructions.add(Arrays.asList("MOV", "R5", "10"));
 
-//     instructions.add(Arrays.asList("AND", "R6", "R4", "R5"));
-//     instructions.add(Arrays.asList("PRINT", "R6"));
+    instructions.add(Arrays.asList("AND", "R6", "R4", "R5"));
+    instructions.add(Arrays.asList("PRINT", "R6"));
 
-//     instructions.add(Arrays.asList("OR", "R6", "R4", "R5"));
-//     instructions.add(Arrays.asList("PRINT", "R6"));
+    instructions.add(Arrays.asList("OR", "R6", "R4", "R5"));
+    instructions.add(Arrays.asList("PRINT", "R6"));
 
-//     instructions.add(Arrays.asList("XOR", "R6", "R4", "R5"));
-//     instructions.add(Arrays.asList("PRINT", "R6"));
+    instructions.add(Arrays.asList("XOR", "R6", "R4", "R5"));
+    instructions.add(Arrays.asList("PRINT", "R6"));
 
-//     instructions.add(Arrays.asList("SHL", "R6", "R4", "2"));
-//     instructions.add(Arrays.asList("PRINT", "R6"));
+    instructions.add(Arrays.asList("SHL", "R6", "R4", "2"));
+    instructions.add(Arrays.asList("PRINT", "R6"));
 
-//     instructions.add(Arrays.asList("SHR", "R6", "R4", "1"));
-//     instructions.add(Arrays.asList("PRINT", "R6"));
+    instructions.add(Arrays.asList("SHR", "R6", "R4", "1"));
+    instructions.add(Arrays.asList("PRINT", "R6"));
 
-//     instructions.add(Arrays.asList("HALT"));
+    instructions.add(Arrays.asList("HALT"));
 
-//     state.setInstructions(instructions);
-//     state.getLabels().put("loop",3);
+    state.setInstructions(instructions);
+    state.getLabels().put("loop",3);
 
-// }
+}
 
     public void run() {
         ProgramState state = new ProgramState(); 
         initializeParamCount();
         
-       try {
-    Parser.checkPath(file);
-    Parser.parse(file, state);
-} catch (RuntimeException e) {
-    System.err.println("Error: " + e.getMessage());
-    return;
-}
+        
+        Parser.checkPath(file);
+        Parser.parse(file, state);
+        
+
+        //parseExample(state);
+        
         //Run program
         while (state.isRunning()) {
             
@@ -132,16 +134,11 @@ public class Interpreter {
             
             // decode and excute instruction
             String name = instruction.get(0).toUpperCase();
-
-if (!paramCount.containsKey(name)) {
-    throw new UnknownOpcodeException(name);
-}
-
-if (instruction.size() - 1 != paramCount.get(name)) {
-    throw new UnknownOpcodeException(instruction.toString());
-}
+            if (instruction.size()-1!=paramCount.get(name)) {
+                throw new UnknownOpcodeException(instruction.toString());
+            }
             try {
-                String result = switch (name) {
+                switch (name) {
                     
 
                     // ArithmeticInstructions
@@ -198,18 +195,10 @@ if (instruction.size() - 1 != paramCount.get(name)) {
                     
 
                     default -> throw new UnknownOpcodeException(name);
-};
-
-System.out.println("[Line " + PC + "] " + instruction.get(0)
-        + (instruction.size() > 1 ? " " + String.join(", ", instruction.subList(1, instruction.size())) : "")
-        + " | " + result);
-
-
-
-            } catch (RuntimeException e) {
-    System.err.println("Error at line " + PC + ": " + e.getMessage());
-    state.setRunning(false);
-}
+                }
+            } catch (Exception e) {
+                throw e;
+            }
         }
 
             
