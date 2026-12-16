@@ -132,16 +132,20 @@ private void parseExample(ProgramState state) {
             // update PC
             state.setProgramCounter(++PC);
             
-            // decode and excute instruction
             String name = instruction.get(0).toUpperCase();
-            if (!paramCount.containsKey(name)) throw new UnknownOpcodeException(name);
-            if (instruction.size()-1!=paramCount.get(name)) {
-                throw new UnknownOpcodeException(instruction.toString());
-            }
+ 
             try {
-                switch (name) {
-                    
 
+                // decode and excute instruction
+                if (!paramCount.containsKey(name)) {
+                    throw new UnknownOpcodeException(name);
+                }
+                if (instruction.size()-1!=paramCount.get(name)) {
+                    throw new UnknownOpcodeException(instruction.toString());
+                }
+
+                switch (name) {
+                
                     // ArithmeticInstructions
                     case "MOV" -> ArithmeticInstructions.MOV(
                         state, instruction.get(1), instruction.get(2));
@@ -198,7 +202,8 @@ private void parseExample(ProgramState state) {
                     default -> throw new UnknownOpcodeException(name);
                 }
             } catch (Exception e) {
-                throw e;
+                System.out.println(e);
+                return;
             }
         }
 
