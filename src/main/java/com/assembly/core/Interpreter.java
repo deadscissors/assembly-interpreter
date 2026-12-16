@@ -134,6 +134,7 @@ private void parseExample(ProgramState state) {
             
             // decode and excute instruction
             String name = instruction.get(0).toUpperCase();
+            if (!paramCount.containsKey(name)) throw new UnknownOpcodeException(name);
             if (instruction.size()-1!=paramCount.get(name)) {
                 throw new UnknownOpcodeException(instruction.toString());
             }

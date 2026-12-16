@@ -1,0 +1,304 @@
+
+; ==================================================
+; TEST 1: REGISTERS, ARITHMETIC, BITWISE OPERATIONS
+;        AND IMMEDIATE OPERANDS
+; ==================================================
+
+; ------------------------------------------
+; 1. REGISTER INITIALIZATION
+; ------------------------------------------
+
+PRINT R0
+PRINT R1
+PRINT R2
+PRINT R3
+PRINT R4
+PRINT R5
+PRINT R6
+PRINT R7
+
+; ------------------------------------------
+; 2. MOV AND REGISTER INDEPENDENCE
+; ------------------------------------------
+
+MOV R0, 10
+MOV R1, 20
+MOV R2, -15
+MOV R7, 100
+
+MOV R0, 50
+
+PRINT R0
+PRINT R1
+PRINT R2
+PRINT R7
+
+; ------------------------------------------
+; 3. ADD
+; ------------------------------------------
+
+; Register + register
+MOV R1, 10
+MOV R2, 20
+ADD R3, R1, R2
+PRINT R3
+
+; Register + positive immediate
+ADD R3, R1, 5
+PRINT R3
+
+; Register + negative immediate
+ADD R3, R1, -5
+PRINT R3
+
+; Register + zero immediate
+ADD R3, R1, 0
+PRINT R3
+
+; Immediate operands producing zero
+MOV R1, 10
+ADD R3, R1, -10
+PRINT R3
+
+; Negative result
+MOV R1, -10
+ADD R3, R1, -20
+PRINT R3
+
+; ------------------------------------------
+; 4. SUB
+; ------------------------------------------
+
+; Register - register
+MOV R1, 30
+MOV R2, 10
+SUB R3, R1, R2
+PRINT R3
+
+; Register - positive immediate
+SUB R3, R1, 5
+PRINT R3
+
+; Register - negative immediate
+SUB R3, R1, -5
+PRINT R3
+
+; Register - zero immediate
+SUB R3, R1, 0
+PRINT R3
+
+; Immediate operands producing zero
+MOV R1, 10
+SUB R3, R1, 10
+PRINT R3
+
+; Negative result
+MOV R1, 10
+SUB R3, R1, 30
+PRINT R3
+
+; ------------------------------------------
+; 5. MUL
+; ------------------------------------------
+
+; Register * register
+MOV R1, 6
+MOV R2, 7
+MUL R3, R1, R2
+PRINT R3
+
+; Register * positive immediate
+MUL R3, R1, 5
+PRINT R3
+
+; Register * negative immediate
+MUL R3, R1, -5
+PRINT R3
+
+; Register * zero immediate
+MUL R3, R1, 0
+PRINT R3
+
+; Negative result
+MOV R1, -5
+MUL R3, R1, 4
+PRINT R3
+
+; ------------------------------------------
+; 6. DIV
+; ------------------------------------------
+
+; Register / register
+MOV R1, 20
+MOV R2, 4
+DIV R3, R1, R2
+PRINT R3
+
+; Register / positive immediate
+DIV R3, R1, 5
+PRINT R3
+
+; Integer truncation
+MOV R1, 17
+DIV R3, R1, 5
+PRINT R3
+
+; Register / negative immediate
+MOV R1, 20
+DIV R3, R1, -5
+PRINT R3
+
+; Negative dividend
+MOV R1, -20
+DIV R3, R1, 4
+PRINT R3
+
+; ------------------------------------------
+; 7. AND
+; ------------------------------------------
+
+; Register AND register
+MOV R1, 12
+MOV R2, 10
+AND R3, R1, R2
+PRINT R3
+
+; Register AND positive immediate
+AND R3, R1, 5
+PRINT R3
+
+; Register AND zero
+AND R3, R1, 0
+PRINT R3
+
+; Register AND negative immediate
+AND R3, R1, -1
+PRINT R3
+
+; ------------------------------------------
+; 8. OR
+; ------------------------------------------
+
+; Register OR register
+MOV R1, 12
+MOV R2, 10
+OR R3, R1, R2
+PRINT R3
+
+; Register OR positive immediate
+OR R3, R1, 5
+PRINT R3
+
+; Register OR zero
+OR R3, R1, 0
+PRINT R3
+
+; Register OR negative immediate
+OR R3, R1, -1
+PRINT R3
+
+; ------------------------------------------
+; 9. XOR
+; ------------------------------------------
+
+; Register XOR register
+MOV R1, 12
+MOV R2, 10
+XOR R3, R1, R2
+PRINT R3
+
+; Register XOR positive immediate
+XOR R3, R1, 5
+PRINT R3
+
+; Register XOR zero
+XOR R3, R1, 0
+PRINT R3
+
+; Register XOR negative immediate
+XOR R3, R1, -1
+PRINT R3
+
+; ------------------------------------------
+; 10. NOT
+; ------------------------------------------
+
+; Register operand
+MOV R1, 5
+NOT R3, R1
+PRINT R3
+
+; Immediate operand (if supported)
+NOT R3, 5
+PRINT R3
+
+; ------------------------------------------
+; 11. SHL
+; ------------------------------------------
+
+; Register with immediate shift amount
+MOV R1, 12
+SHL R3, R1, 2
+PRINT R3
+
+; Shift by zero
+SHL R3, R1, 0
+PRINT R3
+
+; Shift by one
+SHL R3, R1, 1
+PRINT R3
+
+; ------------------------------------------
+; 12. SHR
+; ------------------------------------------
+
+; Register with immediate shift amount
+SHR R3, R1, 1
+PRINT R3
+
+; Shift by zero
+SHR R3, R1, 0
+PRINT R3
+
+; Shift by two
+SHR R3, R1, 2
+PRINT R3
+
+; ------------------------------------------
+; 13. ADDITIONAL FLAG CHECKS
+; ------------------------------------------
+
+; ADD produces zero
+MOV R1, 10
+ADD R3, R1, -10
+JZ add_zero
+
+MOV R4, 0
+JMP add_end
+
+add_zero:
+MOV R4, 1
+
+add_end:
+PRINT R4
+
+; ADD produces negative result
+MOV R1, -10
+ADD R3, R1, -5
+JN add_negative
+
+MOV R4, 0
+JMP negative_end
+
+add_negative:
+MOV R4, 1
+
+negative_end:
+PRINT R4
+
+; ------------------------------------------
+; END OF TEST
+; ------------------------------------------
+
+HALT

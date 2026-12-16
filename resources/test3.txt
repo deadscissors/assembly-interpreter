@@ -1,0 +1,78 @@
+; ==========================================
+; TEST 3: PARSING AND EXECUTION
+; ==========================================
+
+; Test lowercase instructions
+mov R0, 10
+Mov R1, 20
+add R2, R0, R1
+PRINT R2
+
+; Test multiple spaces
+MOV     R0,       50
+MOV     R1,       25
+ADD     R2, R0, R1
+PRINT   R2
+
+
+; Test tabs
+MOV R0, 10
+MOV R1, 20
+ADD R2, R0, R1
+PRINT R2
+
+; Test full-line and inline comments
+; This line should be ignored
+
+MOV R0, 100 ; Set R0 to 100
+MOV R1, 200 ; Set R1 to 200
+
+ADD R2, R0, R1
+PRINT R2
+
+; Test labels without execution
+start:
+
+MOV R0, 10
+
+middle:
+
+MOV R1, 20
+
+end_label:
+
+ADD R2, R0, R1
+PRINT R2
+
+; Test forward jump
+JMP forward
+
+MOV R0, 999
+PRINT R0
+
+forward:
+MOV R0, 50
+PRINT R0
+
+; Test backward jump
+MOV R0, 0
+MOV R1, 1
+MOV R2, 3
+MOV R6, 1
+
+backward:
+ADD R0, R0, R1
+ADD R1, R1, R6
+CMP R1, R2
+JNZ backward
+
+PRINT R0
+
+; Test HALT stops execution immediately
+MOV R0, 123
+PRINT R0
+
+HALT
+
+MOV R0, 999
+PRINT R0

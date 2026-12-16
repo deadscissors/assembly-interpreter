@@ -1,0 +1,5 @@
+MOV R0, 10
+
+ABC R1, R2
+
+HALT
