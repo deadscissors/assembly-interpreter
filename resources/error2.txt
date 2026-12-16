@@ -1,0 +1,5 @@
+MOV R0, 50
+
+LOAD R1, -1
+
+HALT

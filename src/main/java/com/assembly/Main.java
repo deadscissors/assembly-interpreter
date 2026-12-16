@@ -18,7 +18,7 @@ public class Main {
 
         */
 
-        file_path= "D:\\CO_ASSEMBLY\\assembly-interpreter\\resources\\Example.txt";
+        file_path= "D:\\CO_ASSEMBLY\\assembly-interpreter\\resources\\test1.txt";
 
 
         Interpreter interpreter = new Interpreter(new File(file_path));

@@ -1,0 +1,7 @@
+MOV R0, 10
+MOV R1, 0
+
+DIV R2, R0, R1
+
+PRINT R2
+HALT
