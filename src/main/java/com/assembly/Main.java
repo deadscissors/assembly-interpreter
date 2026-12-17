@@ -1,6 +1,7 @@
 package com.assembly;
 
 import java.io.File;
+import java.io.FileNotFoundException;
 
 import com.assembly.core.Interpreter;
 
@@ -42,8 +43,7 @@ public class Main {
         // CHANGE: read the file path from the command line instead of using the hardcoded example
 
 
-        File directoryPath = new File("D:\\CO_ASSEMBLY\\assembly-interpreter\\resources\\tests");
-        File filePath = new File("D:\\CO_ASSEMBLY\\assembly-interpreter\\resources\\tests\\test1.txt");
+        File path = new File("D:\\CO_ASSEMBLY\\assembly-interpreter\\resources\\tests");
 
         /*
         if (args.length < 1) {
@@ -51,14 +51,17 @@ public class Main {
             return;
         }
         
-        filePath = args[0];
+        File path = args[0];
 
         */
 
-        runDirectory(directoryPath);
-        //runFile(filePath);
-
-
+        if (path.isDirectory()) {
+            runDirectory(path);
+        } else if (path.isFile()) {
+            runFile(path);
+        } else {
+            System.err.println(new FileNotFoundException(path.toString()));
+        }
 
     }
 }

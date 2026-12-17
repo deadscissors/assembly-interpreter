@@ -202,7 +202,7 @@ private void parseExample(ProgramState state) {
                     default -> throw new UnknownOpcodeException(name);
                 }
             } catch (Exception e) {
-                System.out.println(e);
+                System.err.println(e);
                 return;
             }
         }
