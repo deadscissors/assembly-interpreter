@@ -40,20 +40,15 @@ public class Main {
     }
 
     public static void main(String[] args) {
-        // CHANGE: read the file path from the command line instead of using the hardcoded example
-
+        // command for passing args array:
+        // mvn exec:java "-Dexec.mainClass=com.assembly.Main" "-Dexec.args=<PATH>"
 
         File path = new File("D:\\CO_ASSEMBLY\\assembly-interpreter\\resources\\tests");
 
-        /*
-        if (args.length < 1) {
-            System.err.println("Usage: java com.assembly.Main <program.txt>");
-            return;
+        if (args.length > 0) {
+            path = new File(args[0]);
         }
         
-        File path = args[0];
-
-        */
 
         if (path.isDirectory()) {
             runDirectory(path);
