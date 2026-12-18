@@ -50,68 +50,155 @@ assembly-interpreter/
 
 ## 3. Package Responsibilities
 
-### Main
+### `com.assembly`
 
-**Main.java**
+#### `Main`
 
-The entry point of the application.
+The application entry point. It reads an optional assembly file or directory path from the command-line arguments. If the path is a directory, `Main` runs every `.txt` file in it; otherwise, it creates an `Interpreter` for a single file and starts execution. It also reports when the supplied path is not found or when no text files are present.
 
-Responsible for starting the interpreter and coordinating the initial execution process.
+### `com.assembly.core`
 
-### Core
+#### `Interpreter`
 
-Contains the central execution logic, parsing functionality, and the simulated computer state.
+The execution controller for the assembly program. `Interpreter`:
 
-| Class | Responsibility |
-|---|---|
-| Interpreter | Controls the execution of the assembly program and the fetch-decode-execute cycle. |
-| Parser | Reads and processes the assembly source file, parses instructions, identifies labels, and resolves their corresponding instruction positions. |
-| ProgramState | Stores the current state of the simulated computer, including the parsed instructions and label mappings. |
+- Stores the assembly source file and the number of operands expected by each supported opcode.
+- Validates the file path and asks `Parser` to load the program into a `ProgramState`.
+- Fetches each instruction using the program counter.
+- Validates the opcode and operand count.
+- Dispatches instructions to the appropriate instruction class.
+- Advances the program counter before an instruction executes.
+- Stops when `HALT` sets the program to inactive or reports an execution error.
+- Produces a `MissingHaltException` if execution reaches the end of the instruction list without `HALT`.
 
-`ProgramState` stores the current state of the simulated computer and the loaded assembly program.
+`parseExample` contains a built-in example program that can be enabled during development. It is separate from normal file parsing.
 
-It contains the following variables:
+#### `Parser`
 
-| Variable | Type | Description |
+Reads an assembly source file and converts it into the token format used by `Interpreter`. `Parser`:
+
+- Uses `checkPath` to reject null, missing, or non-file paths.
+- Reads the file with `Files.readAllLines`.
+- Removes comments starting with `;`.
+- Ignores blank lines.
+- Recognizes labels in the form `label:` and stores the label's instruction index in `ProgramState`.
+- Allows a label and an instruction to appear on the same line.
+- Splits instructions on commas, spaces, and tabs.
+- Converts opcodes to uppercase and register operands to the `Rn` format.
+- Adds the `M` prefix to numeric memory operands used by `LOAD` and `STORE`.
+- Places the parsed instruction lists in `ProgramState`.
+
+#### `ProgramState`
+
+Stores the complete runtime state of the simulated computer:
+
+| Field | Type | Responsibility |
 |---|---|---|
-| `registers` | `int[8]` | Represents the eight general-purpose registers (R0–R7). Each register stores an integer value that instructions can read from or write to. |
-| `memory` | `int[256]` | Represents the computer's RAM, consisting of 256 memory locations with addresses ranging from 0 to 255. Each location stores an integer value. |
-| `programCounter` | `int` | Stores the index of the next instruction to be executed. It is updated as the interpreter moves through the program or performs a jump. |
-| `zeroFlag` | `boolean` | Indicates whether the result of an operation or comparison is zero. It is used by conditional jump instructions such as JZ and JNZ. |
-| `negativeFlag` | `boolean` | Indicates whether the result of an operation or comparison is negative. It is used by the JN instruction. |
-| `running` | `boolean` | Indicates whether the interpreter should continue executing the program. It becomes false when execution is stopped, for example by HALT. |
-| `instructions` | `List<List<String>>` | Stores the parsed assembly instructions. Each instruction is represented as an array of strings containing the opcode and its operands. |
-| `labels` | `Map<String, Integer>` | Maps label names to their corresponding instruction indices. The interpreter uses this mapping to determine where jump instructions should continue execution. |
+| `registers` | `int[8]` | Eight general-purpose registers, from `R0` through `R7`. |
+| `memory` | `int[256]` | RAM locations with valid addresses from `0` through `255`. |
+| `registersCount` | `int` | Defines the number of available registers. |
+| `memorySize` | `int` | Defines the number of available memory locations. |
+| `programCounter` | `int` | Index of the next instruction to execute. |
+| `zeroFlag` | `boolean` | Set by arithmetic or comparison operations when a relevant result equals zero. |
+| `negativeFlag` | `boolean` | Set by arithmetic or comparison operations when a relevant result is negative or less than the compared value. |
+| `running` | `boolean` | Controls whether `Interpreter` continues executing instructions. |
+| `instructions` | `List<List<String>>` | Parsed opcode and operand tokens waiting for execution. |
+| `labels` | `Map<String, Integer>` | Maps label names to their corresponding instruction indices. |
 
-All these variables are maintained in one class to provide a central representation of the simulated computer's state. The `Interpreter` reads and updates this state while executing the program.
+`ProgramState` also validates register and memory writes. It throws `InvalidRegisterNameException` for invalid register indexes and `InvalidMemoryAddressException` for invalid memory addresses.
 
-### Exceptions
+### `com.assembly.exceptions`
 
-Contains custom exceptions for errors that the interpreter must detect.
+#### `DivisionByZeroException`
 
-| Exception | Purpose |
-|---|---|
-| DivisionByZeroException | Division by zero during DIV. |
-| FileNotFoundException | Assembly file does not exist. |
-| InvalidMemoryAddressException | Memory address outside the range 0–255. |
-| InvalidRegisterNameException | Invalid register name (anything outside R0–R7). |
-| MissingHaltException | Program reaches the end without encountering HALT. |
-| UnknownOpcodeException | Unrecognized instruction keyword. |
+Thrown when `DIV` receives a divisor of zero. It describes the division error and stops the program before a division operation is attempted.
 
-### Instructions
+#### `FileNotFoundException`
 
-Contains the classes responsible for implementing the supported assembly instructions.
+Thrown by file-path validation or file-reading operations when the requested assembly file is null, missing, or cannot be read.
 
-| Class | Instructions |
-|---|---|
-| ArithmeticInstructions | MOV, ADD, SUB, MUL, DIV |
-| BitwiseInstructions | AND, OR, XOR, NOT, SHL, SHR |
-| ComparisonInstructions | CMP |
-| JumpInstructions | JMP, JZ, JN, JNZ |
-| MemoryInstructions | LOAD, STORE |
-| OutputInstructions | PRINT, HALT |
+#### `InvalidMemoryAddressException`
 
-## 4. Setup Instructions
+Thrown when an instruction attempts to access memory outside the valid range of `0` through `255`.
+
+#### `InvalidRegisterNameException`
+
+Thrown when an instruction references or attempts to modify a register outside `R0` through `R7`.
+
+#### `MissingHaltException`
+
+Thrown or reported when the interpreter reaches the end of the parsed program while `HALT` has not stopped execution.
+
+#### `UnknownOpcodeException`
+
+Thrown when `Interpreter` encounters an unsupported opcode or an instruction with an incorrect number of operands.
+
+### `com.assembly.instructions`
+
+#### `ArithmeticInstructions`
+
+Implements `MOV`, `ADD`, `SUB`, `MUL`, and `DIV`. It reads registers or literal values, writes calculation results to a destination register, updates the zero and negative flags for arithmetic results, and reports division by zero.
+
+- `MOV Rx, value` copies a register or literal value into `Rx`.
+- `ADD Rx, Ry, Rz` stores `Ry + Rz` in `Rx`.
+- `SUB Rx, Ry, Rz` stores `Ry - Rz` in `Rx`.
+- `MUL Rx, Ry, Rz` stores `Ry * Rz` in `Rx`.
+- `DIV Rx, Ry, Rz` stores integer division `Ry / Rz` in `Rx`.
+
+#### `BitwiseInstructions`
+
+Implements Java integer bitwise operations and bit shifts:
+
+- `AND Rx, Ry, Rz` stores `Ry & Rz` in `Rx`.
+- `OR Rx, Ry, Rz` stores `Ry | Rz` in `Rx`.
+- `XOR Rx, Ry, Rz` stores `Ry ^ Rz` in `Rx`.
+- `NOT Rx, Ry` stores `~Ry` in `Rx`.
+- `SHL Rx, Ry, n` stores `Ry << n` in `Rx`.
+- `SHR Rx, Ry, n` stores `Ry >> n` in `Rx`.
+
+#### `ComparisonInstructions`
+
+Implements `CMP Rx, Ry`. It compares the values of the two operands, clears the zero and negative flags, sets `zeroFlag` when the values are equal, and sets `negativeFlag` when the first value is less than the second.
+
+#### `JumpInstructions`
+
+Implements unconditional and conditional jumps:
+
+- `JMP` always sets the program counter to the target label.
+- `JZ` jumps only when `zeroFlag` is set.
+- `JN` jumps only when `negativeFlag` is set.
+- `JNZ` jumps only when `zeroFlag` is not set.
+
+Before changing the program counter, `JumpInstructions` verifies that the target label exists. Unknown labels stop execution and cause an error.
+
+#### `MemoryInstructions`
+
+Implements `LOAD` and `STORE`:
+
+- `LOAD Rx, address` copies memory at the address into `Rx`.
+- `STORE Rx, address` copies the value of `Rx` into memory at the address.
+
+Memory operands may use `M50` or the equivalent numeric `50` form. `MemoryInstructions` validates addresses through `InstructionUtils`.
+
+#### `OutputInstructions`
+
+Implements console output and program termination:
+
+- `PRINT Rx` reads a register and prints its value.
+- `HALT` sets `running` to `false`, ending the interpreter loop.
+
+#### `InstructionUtils`
+
+Provides shared operand and state helpers used by the instruction classes. It validates register names, reads and writes registers, reads literal or register values, validates memory addresses, updates the zero and negative flags, and formats flag text for execution output.
+
+## 4. Team Responsibilities
+
+- **Adel:** `Parser`.
+- **Mostafa:** `Interpreter` and `ProgramState`.
+- **Nicole:** `ArithmeticInstructions`, `BitwiseInstructions`, and `ComparisonInstructions`.
+- **Omar:** `JumpInstructions`, `MemoryInstructions`, and `OutputInstructions`.
+
+## 5. Setup Instructions
 
 ### Prerequisites
 
@@ -144,7 +231,7 @@ Using Maven:
 mvn clean install
 ```
 
-## 5. Git Collaboration Workflow
+## 6. Git Collaboration Workflow
 
 Each team member must work on their own dedicated branch. This allows everyone to develop independently while keeping the `main` branch stable.
 
@@ -164,7 +251,7 @@ main
 - `main`: Contains the integrated and stable version of the project.
 - `member/username`: Dedicated development branch for each team member.
 
-### 5.1 Initial Setup
+### 6.1 Initial Setup
 
 After cloning the repository, each team member must create their own branch.
 
@@ -189,7 +276,7 @@ git push -u origin your-username
 
 You only need to create your personal branch once. Notice that branch names are case-sensitive.
 
-### 5.2 Daily Development Workflow
+### 6.2 Daily Development Workflow
 
 Always make changes and commits on your personal branch.
 
@@ -218,7 +305,7 @@ Push your changes to your personal branch:
 git push
 ```
 
-### 5.3 Integrating Changes into Main
+### 6.3 Integrating Changes into Main
 
 When you have completed a task or a meaningful portion of your work:
 
@@ -231,7 +318,7 @@ When you have completed a task or a meaningful portion of your work:
 
 **Do not push directly to `main`.** All changes must go through Pull Requests.
 
-### 5.4 Keeping Your Branch Updated
+### 6.4 Keeping Your Branch Updated
 
 Whenever changes are merged into `main`, update your personal branch before continuing development.
 
@@ -242,7 +329,7 @@ git pull origin main
 
 If merge conflicts occur, resolve them before continuing.
 
-### 5.5 Important Rules
+### 6.5 Important Rules
 
 - Each team member must use their own dedicated branch.
 - Never commit directly to `main`.
@@ -255,7 +342,7 @@ If merge conflicts occur, resolve them before continuing.
 
 **Remember:** Your personal branch is where you develop. The `main` branch is where everyone's completed and reviewed work comes together.
 
-## 6. Development Guidelines
+## 7. Development Guidelines
 
 - Follow the existing package structure.
 - Keep classes focused on their assigned responsibilities.
@@ -266,7 +353,7 @@ If merge conflicts occur, resolve them before continuing.
 - Test your changes before committing.
 - Pull the latest changes before starting new work.
 
-## 7. Project Reference
+## 8. Project Reference
 
 The original project requirements and instruction set are available in:
 
@@ -274,7 +361,7 @@ The original project requirements and instruction set are available in:
 
 Refer to this document for the complete instruction syntax, expected behavior, and error-handling requirements.
 
-## 8. Project Deadline
+## 9. Project Deadline
 
 **15 December 2026 – 23:59**
 
